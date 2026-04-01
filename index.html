@@ -1,0 +1,547 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --g:#1D9E75;--gd:#0F6E56;--gl:#E1F5EE;
+    --r:#E24B4A;--rl:#FCEBEB;
+    --a:#BA7517;--al:#FAEEDA;
+    --dark:#18181A;--dark2:#242428;--dark3:#2E2E33;
+    --muted:rgba(255,255,255,0.45);
+    --ff:'DM Sans',sans-serif;--ffd:'Syne',sans-serif;
+  }
+  .wrap{display:flex;justify-content:center;padding:24px 16px 40px;background:transparent}
+  .phone{width:375px;background:var(--dark);border-radius:48px;overflow:hidden;border:8px solid #111;position:relative;box-shadow:0 0 0 1px #333}
+  .notch{width:120px;height:28px;background:#111;border-radius:0 0 18px 18px;margin:0 auto;position:relative;z-index:10}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:8px 24px 0;font-size:11px;color:rgba(255,255,255,0.5);font-family:var(--ff)}
+  .screen{display:none;min-height:680px;flex-direction:column}
+  .screen.active{display:flex}
+  .content{flex:1;overflow:hidden;padding:0 0 8px}
+  .scroll-area{padding:0 16px;overflow-y:auto;max-height:580px;scrollbar-width:none}
+  .scroll-area::-webkit-scrollbar{display:none}
+
+  .top-bar{padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between}
+  .top-bar-title{font-family:var(--ffd);font-size:20px;font-weight:800;color:#fff}
+  .top-bar-sub{font-size:11px;color:var(--muted);font-family:var(--ff);margin-top:1px}
+  .icon-btn{width:32px;height:32px;border-radius:50%;background:var(--dark3);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
+
+  .report-banner{margin:0 16px 16px;background:var(--dark3);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;border:0.5px solid rgba(255,255,255,0.08);cursor:pointer}
+  .report-icon{width:36px;height:36px;border-radius:10px;background:#D85A30;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .report-icon svg{width:18px;height:18px;fill:#fff}
+  .report-text{}
+  .report-title{font-family:var(--ffd);font-size:14px;font-weight:700;color:#fff}
+  .report-sub{font-size:11px;color:var(--muted);font-family:var(--ff);margin-top:2px}
+  .report-chev{margin-left:auto;color:var(--muted);font-size:16px}
+
+  .section-label{font-size:10px;font-weight:500;letter-spacing:1px;color:rgba(255,255,255,0.35);font-family:var(--ff);text-transform:uppercase;padding:0 16px;margin-bottom:10px}
+
+  .report-card{background:var(--dark2);border-radius:14px;padding:14px;margin:0 16px 10px;border:0.5px solid rgba(255,255,255,0.07)}
+  .rc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .rc-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--ffd);flex-shrink:0}
+  .rc-name{font-size:14px;font-weight:500;color:#fff;font-family:var(--ff)}
+  .rc-meta{font-size:11px;color:var(--muted);font-family:var(--ff);margin-top:1px}
+  .rc-body{font-size:13px;color:rgba(255,255,255,0.8);font-family:var(--ff);line-height:1.5;margin-bottom:12px}
+  .rc-actions{display:flex;gap:8px}
+  .rc-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;font-family:var(--ff);cursor:pointer;border:none;transition:opacity 0.15s}
+  .btn-confirm{background:rgba(29,158,117,0.2);color:#5DCAA5}
+  .btn-dispute{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5)}
+  .btn-confirm svg,.btn-dispute svg{width:12px;height:12px}
+
+  .bottom-nav{display:flex;border-top:0.5px solid rgba(255,255,255,0.08);background:var(--dark);padding:8px 0 20px}
+  .bnav{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 0;border:none;background:transparent;font-family:var(--ff);font-size:10px;color:rgba(255,255,255,0.35);transition:color 0.15s}
+  .bnav.active{color:var(--g)}
+  .bnav svg{width:20px;height:20px}
+  .bnav-dot{width:4px;height:4px;border-radius:50%;background:var(--r);margin:0 auto;position:relative;top:-2px;display:none}
+  .bnav.has-dot .bnav-dot{display:block}
+
+  .hero-screen{background:var(--dark)}
+  .hero-top{padding:20px 20px 0}
+  .hero-greeting{font-size:13px;color:var(--muted);font-family:var(--ff);margin-bottom:2px}
+  .hero-name{font-family:var(--ffd);font-size:22px;font-weight:800;color:#fff}
+  .hero-cards{display:flex;gap:10px;padding:16px;overflow-x:auto;scrollbar-width:none}
+  .hero-cards::-webkit-scrollbar{display:none}
+  .hcard{flex-shrink:0;width:160px;background:var(--dark2);border-radius:16px;padding:14px;border:0.5px solid rgba(255,255,255,0.07)}
+  .hcard-label{font-size:10px;color:var(--muted);font-family:var(--ff);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+  .hcard-val{font-family:var(--ffd);font-size:22px;font-weight:700;color:#fff}
+  .hcard-sub{font-size:11px;color:var(--muted);font-family:var(--ff);margin-top:2px}
+  .hcard-accent{width:24px;height:3px;border-radius:2px;margin-bottom:8px}
+
+  .track-list{padding:0 16px;margin-bottom:4px}
+  .track-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid rgba(255,255,255,0.06)}
+  .track-item:last-child{border-bottom:none}
+  .track-icon-box{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .track-icon-box svg{width:18px;height:18px}
+  .track-info{flex:1}
+  .track-name{font-size:14px;font-weight:500;color:#fff;font-family:var(--ff)}
+  .track-detail{font-size:11px;color:var(--muted);font-family:var(--ff);margin-top:2px}
+  .track-pct{font-size:13px;font-weight:500;color:var(--g);font-family:var(--ffd)}
+
+  .mock-screen{}
+  .mock-config{padding:0 16px}
+  .mc-label{font-size:10px;color:rgba(255,255,255,0.35);font-family:var(--ff);text-transform:uppercase;letter-spacing:0.8px;margin:14px 0 8px}
+  .mc-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+  .mc-pill{padding:7px 14px;border-radius:20px;border:0.5px solid rgba(255,255,255,0.12);font-size:12px;color:rgba(255,255,255,0.5);font-family:var(--ff);cursor:pointer;background:transparent;transition:all 0.15s}
+  .mc-pill.sel{background:rgba(29,158,117,0.18);border-color:#1D9E75;color:#5DCAA5;font-weight:500}
+  .mc-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:4px}
+  .mc-type{background:var(--dark2);border:0.5px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:all 0.15s}
+  .mc-type.sel{border-color:#1D9E75;border-width:1px}
+  .mc-type-icon{width:36px;height:36px;border-radius:10px;background:var(--dark3);margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+  .mc-type-icon svg{width:18px;height:18px}
+  .mc-type.sel .mc-type-icon{background:rgba(29,158,117,0.18)}
+  .mc-type-name{font-size:12px;font-weight:500;color:#fff;font-family:var(--ff)}
+  .mc-type-sub{font-size:10px;color:var(--muted);font-family:var(--ff);margin-top:2px;line-height:1.3}
+  .start-btn{width:100%;background:var(--g);color:#fff;font-family:var(--ffd);font-size:15px;font-weight:700;padding:14px;border:none;border-radius:14px;cursor:pointer;margin:16px 0 8px}
+
+  .profile-screen{}
+  .profile-hero-box{margin:0 16px 16px;background:var(--dark2);border-radius:16px;padding:20px;text-align:center;border:0.5px solid rgba(255,255,255,0.07)}
+  .p-avatar{width:60px;height:60px;border-radius:50%;background:rgba(29,158,117,0.2);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:var(--ffd);font-size:20px;font-weight:700;color:#5DCAA5}
+  .p-name{font-family:var(--ffd);font-size:18px;font-weight:800;color:#fff}
+  .p-meta{font-size:12px;color:var(--muted);font-family:var(--ff);margin-top:3px;margin-bottom:16px}
+  .p-stats{display:flex;gap:8px}
+  .p-stat{flex:1;background:var(--dark3);border-radius:10px;padding:10px;text-align:center}
+  .p-stat-num{font-family:var(--ffd);font-size:18px;font-weight:700}
+  .p-stat-lbl{font-size:10px;color:var(--muted);font-family:var(--ff);margin-top:2px}
+
+  .skill-card{margin:0 16px 10px;background:var(--dark2);border-radius:14px;padding:14px;border:0.5px solid rgba(255,255,255,0.07)}
+  .skill-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+  .skill-row:last-child{margin-bottom:0}
+  .skill-name-txt{font-size:13px;font-weight:500;color:rgba(255,255,255,0.85);font-family:var(--ff)}
+  .skill-pct-txt{font-size:12px;font-weight:500;font-family:var(--ffd)}
+  .skill-bar{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden;flex:1;margin:0 10px}
+  .skill-fill{height:100%;border-radius:2px}
+  .region-bar-wrap{margin:0 16px 10px}
+  .rbar-item{margin-bottom:12px}
+  .rbar-top{display:flex;justify-content:space-between;margin-bottom:5px}
+  .rbar-lbl{font-size:12px;font-weight:500;color:rgba(255,255,255,0.8);font-family:var(--ff)}
+  .rbar-val{font-size:12px;font-weight:500;color:var(--g);font-family:var(--ffd)}
+  .rbar{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+  .rbar-fill{height:100%;border-radius:3px}
+</style>
+
+<div class="wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 20px 0;font-size:11px;color:rgba(255,255,255,0.4);font-family:'DM Sans',sans-serif">
+    <span>9:41</span>
+    <span style="display:flex;gap:5px;align-items:center">
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="rgba(255,255,255,0.5)"><rect x="0" y="4" width="2" height="6" rx="1"/><rect x="3" y="2" width="2" height="8" rx="1"/><rect x="6" y="0" width="2" height="10" rx="1"/><rect x="9" y="1" width="2" height="9" rx="1"/></svg>
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"><rect x="1" y="1" width="10" height="8" rx="2"/><path d="M12 3.5v3c.8-.4 1.3-1 1.3-1.5s-.5-1.1-1.3-1.5z"/></svg>
+    </span>
+  </div>
+
+  <div id="sc-home" class="screen active hero-screen">
+    <div class="content">
+      <div class="scroll-area">
+        <div class="top-bar">
+          <div>
+            <div class="hero-greeting">Good morning</div>
+            <div class="top-bar-title">Ade Okafor 👋</div>
+          </div>
+          <div class="icon-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="m11 11 3 3"/></svg>
+          </div>
+        </div>
+
+        <div class="hero-cards">
+          <div class="hcard">
+            <div class="hcard-accent" style="background:#1D9E75"></div>
+            <div class="hcard-label">Avg score</div>
+            <div class="hcard-val">87%</div>
+            <div class="hcard-sub">+4% this week</div>
+          </div>
+          <div class="hcard">
+            <div class="hcard-accent" style="background:#378ADD"></div>
+            <div class="hcard-label">Sessions done</div>
+            <div class="hcard-val">24</div>
+            <div class="hcard-sub">312 questions</div>
+          </div>
+          <div class="hcard">
+            <div class="hcard-accent" style="background:#BA7517"></div>
+            <div class="hcard-label">Streak</div>
+            <div class="hcard-val">7 days</div>
+            <div class="hcard-sub">Keep it up!</div>
+          </div>
+        </div>
+
+        <div class="section-label">Practice tracks</div>
+        <div class="track-list">
+          <div class="track-item">
+            <div class="track-icon-box" style="background:rgba(29,158,117,0.15)">
+              <svg viewBox="0 0 20 20" fill="#1D9E75"><rect x="3" y="6" width="14" height="2" rx="1"/><rect x="3" y="10" width="10" height="2" rx="1"/><rect x="3" y="14" width="7" height="2" rx="1"/></svg>
+            </div>
+            <div class="track-info">
+              <div class="track-name">Tech & Engineering</div>
+              <div class="track-detail">340 questions · 62% done</div>
+            </div>
+            <div class="track-pct">62%</div>
+          </div>
+          <div class="track-item">
+            <div class="track-icon-box" style="background:rgba(55,138,221,0.15)">
+              <svg viewBox="0 0 20 20" fill="#378ADD"><path d="M3 14l4-5 3 3 3-4 4 6H3z"/></svg>
+            </div>
+            <div class="track-info">
+              <div class="track-name">Finance & Banking</div>
+              <div class="track-detail">280 questions · 30% done</div>
+            </div>
+            <div class="track-pct" style="color:#378ADD">30%</div>
+          </div>
+          <div class="track-item">
+            <div class="track-icon-box" style="background:rgba(186,117,23,0.15)">
+              <svg viewBox="0 0 20 20" fill="#BA7517"><circle cx="10" cy="8" r="4"/><path d="M4 16c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+            </div>
+            <div class="track-info">
+              <div class="track-name">Sales & Marketing</div>
+              <div class="track-detail">195 questions · Not started</div>
+            </div>
+            <div class="track-pct" style="color:#BA7517">0%</div>
+          </div>
+          <div class="track-item">
+            <div class="track-icon-box" style="background:rgba(226,75,74,0.15)">
+              <svg viewBox="0 0 20 20" fill="#E24B4A"><path d="M10 2a5 5 0 00-5 5c0 2 1 3.7 2.5 4.6L6 17h8l-1.5-5.4A5 5 0 0015 7a5 5 0 00-5-5z"/></svg>
+            </div>
+            <div class="track-info">
+              <div class="track-name">Healthcare</div>
+              <div class="track-detail">160 questions · Not started</div>
+            </div>
+            <div class="track-pct" style="color:#E24B4A">0%</div>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:16px">Today's questions</div>
+        <div class="report-card">
+          <div class="rc-header">
+            <div class="rc-avatar" style="background:rgba(55,138,221,0.2);color:#85B7EB">BE</div>
+            <div>
+              <div class="rc-name">Behavioural · Easy</div>
+              <div class="rc-meta">Nigeria · 3 min read</div>
+            </div>
+          </div>
+          <div class="rc-body">Tell me about a time you managed competing priorities under tight deadlines.</div>
+          <div class="rc-actions">
+            <button class="rc-btn btn-confirm" onclick="sendPrompt('Give me a sample STAR answer for: Tell me about a time you managed competing priorities under tight deadlines')">
+              <svg viewBox="0 0 12 12" fill="none" stroke="#5DCAA5" stroke-width="1.5"><path d="M2 6l3 3 5-5"/></svg>
+              Practice answer
+            </button>
+          </div>
+        </div>
+        <div class="report-card">
+          <div class="rc-header">
+            <div class="rc-avatar" style="background:rgba(226,75,74,0.2);color:#F09595">TE</div>
+            <div>
+              <div class="rc-name">Technical · Hard</div>
+              <div class="rc-meta">UK · 8 min read</div>
+            </div>
+          </div>
+          <div class="rc-body">Design a system to handle 1 million requests per second. Walk me through your approach.</div>
+          <div class="rc-actions">
+            <button class="rc-btn btn-confirm" onclick="sendPrompt('Help me structure a system design answer for: Design a system to handle 1 million requests per second')">
+              <svg viewBox="0 0 12 12" fill="none" stroke="#5DCAA5" stroke-width="1.5"><path d="M2 6l3 3 5-5"/></svg>
+              Practice answer
+            </button>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="bnav active" onclick="nav('home')">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 17v-6h4v6h4V9l-6-6-6 6v8z"/></svg>
+        Home
+        <div class="bnav-dot"></div>
+      </button>
+      <button class="bnav" onclick="nav('community')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h14M3 10h14M3 14h8"/></svg>
+        Questions
+        <div class="bnav-dot"></div>
+      </button>
+      <button class="bnav has-dot" onclick="nav('mock')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg>
+        Mock
+        <div class="bnav-dot"></div>
+      </button>
+      <button class="bnav" onclick="nav('profile')">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        Profile
+        <div class="bnav-dot"></div>
+      </button>
+    </div>
+  </div>
+
+  <div id="sc-community" class="screen">
+    <div class="content">
+      <div class="scroll-area">
+        <div class="top-bar">
+          <div>
+            <div class="top-bar-title">Community</div>
+            <div class="top-bar-sub">Nigeria · UK · US threads</div>
+          </div>
+          <div class="icon-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v4M8 11v.5"/></svg>
+          </div>
+        </div>
+
+        <div class="report-banner">
+          <div class="report-icon">
+            <svg viewBox="0 0 20 20" fill="#fff"><path d="M10 2l1.5 4.5H16l-3.7 2.7 1.4 4.3L10 11l-3.7 2.5 1.4-4.3L4 6.5h4.5z"/></svg>
+          </div>
+          <div class="report-text">
+            <div class="report-title">Share an experience</div>
+            <div class="report-sub">Interview tips, job offers, rejections...</div>
+          </div>
+          <div class="report-chev" style="color:rgba(255,255,255,0.3);font-size:14px">›</div>
+        </div>
+
+        <div class="section-label">Recent posts</div>
+
+        <div class="report-card">
+          <div class="rc-header">
+            <div class="rc-avatar" style="background:rgba(186,117,23,0.25);color:#FAC775">AK</div>
+            <div>
+              <div class="rc-name">Adaeze K.</div>
+              <div class="rc-meta">4 min ago · GTB interview experience</div>
+            </div>
+          </div>
+          <div class="rc-body">Just finished my final round at GTB Lagos. They asked 3 behavioural and 2 case study questions. The STAR method from here saved me. Waiting on offer letter!</div>
+          <div class="rc-actions">
+            <button class="rc-btn btn-confirm">
+              <svg viewBox="0 0 12 12" fill="none" stroke="#5DCAA5" stroke-width="1.5"><path d="M2 6l3 3 5-5"/></svg>
+              Helpful (18)
+            </button>
+            <button class="rc-btn btn-dispute">
+              <svg viewBox="0 0 12 12" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"><path d="M6 2v5M6 9v.5"/></svg>
+              Question (1)
+            </button>
+          </div>
+        </div>
+
+        <div class="report-card">
+          <div class="rc-header">
+            <div class="rc-avatar" style="background:rgba(29,158,117,0.25);color:#5DCAA5">EM</div>
+            <div>
+              <div class="rc-name">Emeka M.</div>
+              <div class="rc-meta">11 min ago · UK visa sponsorship</div>
+            </div>
+          </div>
+          <div class="rc-body">HSBC London is offering visa sponsorship for Nigerian candidates right now. They're looking for mid-level data analysts. The UK culture fit questions are very different from Nigeria.</div>
+          <div class="rc-actions">
+            <button class="rc-btn btn-confirm">
+              <svg viewBox="0 0 12 12" fill="none" stroke="#5DCAA5" stroke-width="1.5"><path d="M2 6l3 3 5-5"/></svg>
+              Helpful (9)
+            </button>
+            <button class="rc-btn btn-dispute">
+              <svg viewBox="0 0 12 12" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"><path d="M6 2v5M6 9v.5"/></svg>
+              Question (0)
+            </button>
+          </div>
+        </div>
+
+        <div class="report-card">
+          <div class="rc-header">
+            <div class="rc-avatar" style="background:rgba(226,75,74,0.2);color:#F09595">FO</div>
+            <div>
+              <div class="rc-name">Funke O.</div>
+              <div class="rc-meta">19 min ago · US remote jobs</div>
+            </div>
+          </div>
+          <div class="rc-body">Got a US remote offer from a fintech startup! The interview had a live coding round + culture fit. Practice the US-style "tell me about yourself" — it's very different from Nigerian interviews.</div>
+          <div class="rc-actions">
+            <button class="rc-btn btn-confirm">
+              <svg viewBox="0 0 12 12" fill="none" stroke="#5DCAA5" stroke-width="1.5"><path d="M2 6l3 3 5-5"/></svg>
+              Helpful (23)
+            </button>
+            <button class="rc-btn btn-dispute">
+              <svg viewBox="0 0 12 12" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"><path d="M6 2v5M6 9v.5"/></svg>
+              Question (2)
+            </button>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="bnav" onclick="nav('home')"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 17v-6h4v6h4V9l-6-6-6 6v8z"/></svg>Home<div class="bnav-dot"></div></button>
+      <button class="bnav active" onclick="nav('community')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h14M3 10h14M3 14h8"/></svg>Questions<div class="bnav-dot"></div></button>
+      <button class="bnav has-dot" onclick="nav('mock')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg>Mock<div class="bnav-dot"></div></button>
+      <button class="bnav" onclick="nav('profile')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Profile<div class="bnav-dot"></div></button>
+    </div>
+  </div>
+
+  <div id="sc-mock" class="screen mock-screen">
+    <div class="content">
+      <div class="scroll-area">
+        <div class="top-bar">
+          <div>
+            <div class="top-bar-title">Mock interview</div>
+            <div class="top-bar-sub">Configure your session</div>
+          </div>
+        </div>
+        <div class="mock-config">
+          <div class="mc-label">Interview type</div>
+          <div class="mc-type-grid">
+            <div class="mc-type sel" onclick="selType(this)">
+              <div class="mc-type-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1D9E75" stroke-width="1.4"><path d="M9 3v6M6 9l3 3 3-3"/><circle cx="9" cy="9" r="7"/></svg></div>
+              <div class="mc-type-name">Behavioural</div>
+              <div class="mc-type-sub">STAR & competency</div>
+            </div>
+            <div class="mc-type" onclick="selType(this)">
+              <div class="mc-type-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"><rect x="2" y="2" width="14" height="14" rx="2"/><path d="M5 9h8M5 12h5"/></svg></div>
+              <div class="mc-type-name">Technical</div>
+              <div class="mc-type-sub">Domain & coding</div>
+            </div>
+            <div class="mc-type" onclick="selType(this)">
+              <div class="mc-type-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"><path d="M3 13l4-8 3 5 2-3 3 6"/></svg></div>
+              <div class="mc-type-name">Case study</div>
+              <div class="mc-type-sub">Analysis & logic</div>
+            </div>
+            <div class="mc-type" onclick="selType(this)">
+              <div class="mc-type-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.4"><circle cx="9" cy="7" r="3"/><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></div>
+              <div class="mc-type-name">Culture fit</div>
+              <div class="mc-type-sub">Values & team</div>
+            </div>
+          </div>
+
+          <div class="mc-label">Target region</div>
+          <div class="mc-pills">
+            <button class="mc-pill sel" onclick="selPill(this,'region')">Nigeria</button>
+            <button class="mc-pill" onclick="selPill(this,'region')">United Kingdom</button>
+            <button class="mc-pill" onclick="selPill(this,'region')">United States</button>
+            <button class="mc-pill" onclick="selPill(this,'region')">Global</button>
+          </div>
+
+          <div class="mc-label">Industry</div>
+          <div class="mc-pills">
+            <button class="mc-pill sel" onclick="selPill(this,'ind')">Tech</button>
+            <button class="mc-pill" onclick="selPill(this,'ind')">Finance</button>
+            <button class="mc-pill" onclick="selPill(this,'ind')">Healthcare</button>
+            <button class="mc-pill" onclick="selPill(this,'ind')">Oil & Gas</button>
+            <button class="mc-pill" onclick="selPill(this,'ind')">Marketing</button>
+          </div>
+
+          <div class="mc-label">Difficulty</div>
+          <div class="mc-pills">
+            <button class="mc-pill" onclick="selPill(this,'diff')">Entry</button>
+            <button class="mc-pill sel" onclick="selPill(this,'diff')">Mid-level</button>
+            <button class="mc-pill" onclick="selPill(this,'diff')">Senior</button>
+            <button class="mc-pill" onclick="selPill(this,'diff')">Executive</button>
+          </div>
+
+          <div class="mc-label">Duration</div>
+          <div class="mc-pills">
+            <button class="mc-pill" onclick="selPill(this,'dur')">5 mins</button>
+            <button class="mc-pill sel" onclick="selPill(this,'dur')">15 mins</button>
+            <button class="mc-pill" onclick="selPill(this,'dur')">30 mins</button>
+            <button class="mc-pill" onclick="selPill(this,'dur')">45 mins</button>
+          </div>
+
+          <button class="start-btn" onclick="sendPrompt('Start a JobReady mock interview: behavioural, mid-level tech role, Nigeria, 15 minutes. Ask me your first question.')">Start session →</button>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="bnav" onclick="nav('home')"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 17v-6h4v6h4V9l-6-6-6 6v8z"/></svg>Home<div class="bnav-dot"></div></button>
+      <button class="bnav" onclick="nav('community')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h14M3 10h14M3 14h8"/></svg>Questions<div class="bnav-dot"></div></button>
+      <button class="bnav active has-dot" onclick="nav('mock')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg>Mock<div class="bnav-dot"></div></button>
+      <button class="bnav" onclick="nav('profile')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Profile<div class="bnav-dot"></div></button>
+    </div>
+  </div>
+
+  <div id="sc-profile" class="screen profile-screen">
+    <div class="content">
+      <div class="scroll-area">
+        <div class="top-bar">
+          <div class="top-bar-title">My profile</div>
+          <div class="icon-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"><circle cx="8" cy="4" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="12" r="1.5"/></svg>
+          </div>
+        </div>
+        <div class="profile-hero-box">
+          <div class="p-avatar">AO</div>
+          <div class="p-name">Ade Okafor</div>
+          <div class="p-meta">Targeting Senior Engineer · Lagos, Nigeria</div>
+          <div class="p-stats">
+            <div class="p-stat">
+              <div class="p-stat-num" style="color:#5DCAA5">87%</div>
+              <div class="p-stat-lbl">Avg score</div>
+            </div>
+            <div class="p-stat">
+              <div class="p-stat-num" style="color:#FAC775">24</div>
+              <div class="p-stat-lbl">Sessions</div>
+            </div>
+            <div class="p-stat">
+              <div class="p-stat-num" style="color:#85B7EB">312</div>
+              <div class="p-stat-lbl">Questions</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Skill breakdown</div>
+        <div class="skill-card">
+          <div class="skill-row">
+            <div class="skill-name-txt">STAR storytelling</div>
+            <div class="skill-bar"><div class="skill-fill" style="width:92%;background:#1D9E75"></div></div>
+            <div class="skill-pct-txt" style="color:#5DCAA5">92%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name-txt">Technical accuracy</div>
+            <div class="skill-bar"><div class="skill-fill" style="width:85%;background:#378ADD"></div></div>
+            <div class="skill-pct-txt" style="color:#85B7EB">85%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name-txt">Clarity & structure</div>
+            <div class="skill-bar"><div class="skill-fill" style="width:78%;background:#BA7517"></div></div>
+            <div class="skill-pct-txt" style="color:#FAC775">78%</div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name-txt">Conciseness</div>
+            <div class="skill-bar"><div class="skill-fill" style="width:71%;background:#D85A30"></div></div>
+            <div class="skill-pct-txt" style="color:#F0997B">71%</div>
+          </div>
+        </div>
+
+        <div class="section-label">Region readiness</div>
+        <div class="region-bar-wrap">
+          <div class="rbar-item">
+            <div class="rbar-top"><span class="rbar-lbl">Nigeria</span><span class="rbar-val">88%</span></div>
+            <div class="rbar"><div class="rbar-fill" style="width:88%;background:#1D9E75"></div></div>
+          </div>
+          <div class="rbar-item">
+            <div class="rbar-top"><span class="rbar-lbl">United Kingdom</span><span class="rbar-val" style="color:#378ADD">64%</span></div>
+            <div class="rbar"><div class="rbar-fill" style="width:64%;background:#378ADD"></div></div>
+          </div>
+          <div class="rbar-item">
+            <div class="rbar-top"><span class="rbar-lbl">United States</span><span class="rbar-val" style="color:#BA7517">45%</span></div>
+            <div class="rbar"><div class="rbar-fill" style="width:45%;background:#BA7517"></div></div>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="bnav" onclick="nav('home')"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 17v-6h4v6h4V9l-6-6-6 6v8z"/></svg>Home<div class="bnav-dot"></div></button>
+      <button class="bnav" onclick="nav('community')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h14M3 10h14M3 14h8"/></svg>Questions<div class="bnav-dot"></div></button>
+      <button class="bnav has-dot" onclick="nav('mock')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg>Mock<div class="bnav-dot"></div></button>
+      <button class="bnav active" onclick="nav('profile')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Profile<div class="bnav-dot"></div></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function nav(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sc-'+id).classList.add('active');
+}
+function selType(el){
+  el.closest('.mc-type-grid').querySelectorAll('.mc-type').forEach(c=>{
+    c.classList.remove('sel');
+    c.querySelector('svg').setAttribute('stroke','rgba(255,255,255,0.5)');
+  });
+  el.classList.add('sel');
+  el.querySelector('svg').setAttribute('stroke','#1D9E75');
+}
+function selPill(el,group){
+  el.closest('.mc-pills').querySelectorAll('.mc-pill').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+}
+</script>
